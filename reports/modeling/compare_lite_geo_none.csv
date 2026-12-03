@@ -1,0 +1,3 @@
+model,macro_f1_mean,macro_f1_std,accuracy_mean,accuracy_std,sign_acc_mean,sign_acc_std,video_acc_mean,video_acc_std,none_precision_mean,none_precision_std,none_recall_mean,none_recall_std,space_f1_mean,space_f1_std
+logreg,0.9234,0.0364,0.9258,0.0224,0.9473,0.0402,0.9643,0.0292,0.9844,0.0184,0.8585,0.0469,0.7988,0.126
+b1_rule,0.8947,0.0213,0.7366,0.0153,0.9757,0.0151,0.9911,0.0179,0.0,0.0,0.0,0.0,0.1995,0.0091

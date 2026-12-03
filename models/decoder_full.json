@@ -1,0 +1,13 @@
+{
+  "alpha": 0.3,
+  "threshold": 0.7,
+  "hold_ms": 900.0,
+  "tuned_on": "sekuens video asli, probabilitas out-of-fold per subjek",
+  "metrics": {
+    "video_exact": 0.9464285714285714,
+    "video_missed": 0.008928571428571428,
+    "extra_tokens": 6.0,
+    "commit_latency_ms_median": 566.6666666666665,
+    "sentence_cer": 0.057971014492753624
+  }
+}

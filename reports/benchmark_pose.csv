@@ -1,0 +1,5 @@
+model,input_height,n_frames,ms_median,ms_p95,fps_equiv
+lite,720,200,9.26,10.12,108.04
+lite,480,200,11.39,13.76,87.77
+full,720,200,16.06,17.71,62.28
+full,480,200,15.87,17.42,63.02

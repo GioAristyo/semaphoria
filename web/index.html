@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEMAPHORIA</title>
+  <meta name="description" content="Penerjemah sandi semaphore pramuka dari kamera, berjalan langsung di browser.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <canvas class="brand-logo js-logo" width="128" height="76" aria-hidden="true"></canvas>
+      <h1>SEMAPHORIA</h1>
+    </div>
+    <nav class="tabs" aria-label="Halaman">
+      <button class="tab" data-page="translate" aria-pressed="true">Terjemah</button>
+      <button class="tab" data-page="learn" aria-pressed="false">Belajar</button>
+      <button class="tab" data-page="fun" aria-pressed="false">Susun Kalimat</button>
+      <button class="tab" data-page="about" aria-pressed="false">Tentang</button>
+    </nav>
+    <div class="status" id="status" aria-live="polite"><span class="chip"><i class="dot wait"></i>Memuat model…</span></div>
+  </header>
+
+  <main class="layout is-translate" id="layout">
+    <section class="stage" aria-label="Kamera">
+      <div class="camera" id="camera">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="seg source-switch" id="source-switch" role="group" aria-label="Sumber video" hidden>
+          <button data-src="demo" aria-pressed="true">Video contoh</button>
+          <button data-src="camera" aria-pressed="false">Kamera</button>
+        </div>
+        <p class="hint" id="hint" hidden></p>
+        <div class="start" id="start">
+          <canvas class="start-bg" id="start-bg" width="640" height="360" aria-hidden="true"></canvas>
+          <div class="start-card">
+            <div class="start-head">
+              <canvas class="start-logo js-logo" width="128" height="76" aria-hidden="true"></canvas>
+              <p class="start-brand">SEMAPHORIA</p>
+            </div>
+            <p class="start-title">Berdiri 2–3 langkah dari kamera sampai pinggang terlihat.</p>
+            <div class="start-actions">
+              <button class="btn btn-primary" id="btn-camera" disabled>Nyalakan kamera</button>
+              <label class="btn btn-ghost" for="file-video">Putar video rekaman</label>
+              <input type="file" id="file-video" accept="video/*" hidden>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel terjemah -->
+    <aside class="panel" id="panel-translate" aria-label="Hasil terjemahan">
+      <div class="board">
+        <canvas class="mascot" id="mascot-translate" width="256" height="248" aria-hidden="true"></canvas>
+        <div class="board-letter">
+          <output class="letter" id="letter" aria-live="polite">–</output>
+          <div class="hold" id="hold" aria-hidden="true"></div>
+          <p class="letter-sub" id="letter-sub">Tahan pose sampai kotak penuh</p>
+        </div>
+      </div>
+      <p class="numeric-badge" id="numeric-badge" hidden>Mode angka</p>
+
+      <div class="sentence" id="sentence">
+        <p class="sentence-label">Kalimat</p>
+        <p class="sentence-text" id="sentence-text" aria-live="polite"><span class="caret"></span></p>
+        <div class="sentence-actions">
+          <button class="btn" id="btn-backspace">Hapus huruf</button>
+          <button class="btn" id="btn-clear">Hapus semua</button>
+          <button class="btn btn-primary" id="btn-speak">Bacakan</button>
+        </div>
+      </div>
+      <ol class="history" id="history" aria-label="Huruf terakhir"></ol>
+    </aside>
+
+    <!-- Panel belajar -->
+    <aside class="panel panel-show" id="panel-learn" aria-label="Mode belajar" hidden>
+      <div class="show-head">
+        <canvas class="mascot mascot-big" id="mascot-learn" width="384" height="372" aria-hidden="true"></canvas>
+        <div class="show-target">
+          <p class="show-label">Peragakan</p>
+          <p class="big-letter" id="learn-target">A</p>
+          <p class="stars" id="stars">0 dari 28 bintang</p>
+        </div>
+      </div>
+      <ul class="steps" id="learn-steps"></ul>
+      <ul class="feedback" id="learn-feedback" aria-live="polite"></ul>
+      <div class="hold hold-learn" id="hold-learn" aria-hidden="true"></div>
+      <p class="praise" id="praise" aria-live="assertive"></p>
+
+      <button class="drawer-tab" aria-expanded="false" aria-controls="drawer-learn"><span aria-hidden="true">‹</span> Atur</button>
+      <div class="drawer" id="drawer-learn" role="dialog" aria-label="Pengaturan belajar">
+        <div class="drawer-head">
+          <p>Pengaturan belajar</p>
+          <button class="drawer-close" aria-label="Tutup pengaturan">›</button>
+        </div>
+        <div class="drawer-actions">
+          <button class="btn" id="btn-prev">Sebelumnya</button>
+          <button class="btn" id="btn-repeat">Ulangi petunjuk</button>
+          <button class="btn btn-primary" id="btn-next">Berikutnya</button>
+        </div>
+        <p class="drawer-label">Pilih isyarat</p>
+        <div class="picker" id="picker" aria-label="Pilih huruf"></div>
+      </div>
+    </aside>
+
+    <!-- Panel mode fun: susun kalimat -->
+    <aside class="panel panel-show" id="panel-fun" aria-label="Susun kalimat" hidden>
+      <div class="show-head">
+        <canvas class="mascot mascot-big" id="mascot-fun" width="384" height="372" aria-hidden="true"></canvas>
+        <div class="show-target">
+          <p class="show-label">Huruf berikutnya</p>
+          <p class="big-letter" id="fun-next">S</p>
+          <p class="stars" id="fun-score">0 kalimat selesai</p>
+        </div>
+      </div>
+      <div class="tiles" id="fun-tiles" aria-label="Kalimat target"></div>
+      <div class="hold hold-learn" id="hold-fun" aria-hidden="true"></div>
+      <p class="fun-msg" id="fun-msg" aria-live="polite">Contoh gerakan ada di peraga. Tahan sampai kotak penuh.</p>
+
+      <button class="drawer-tab" aria-expanded="false" aria-controls="drawer-fun"><span aria-hidden="true">‹</span> Atur</button>
+      <div class="drawer" id="drawer-fun" role="dialog" aria-label="Pengaturan susun kalimat">
+        <div class="drawer-head">
+          <p>Pengaturan kalimat</p>
+          <button class="drawer-close" aria-label="Tutup pengaturan">›</button>
+        </div>
+        <div class="drawer-actions">
+          <button class="btn" id="btn-fun-skip">Lewati huruf</button>
+          <button class="btn" id="btn-fun-say">Dengarkan kalimat</button>
+          <button class="btn btn-primary" id="btn-fun-next">Kalimat lain</button>
+        </div>
+        <form class="fun-custom" id="fun-custom">
+          <label for="fun-input">Kalimat sendiri</label>
+          <div class="fun-custom-row">
+            <input id="fun-input" maxlength="24" placeholder="mis. HALO KAKAK" autocomplete="off">
+            <button class="btn" type="submit">Pakai</button>
+          </div>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Halaman tentang -->
+    <section class="about" id="page-about" hidden>
+      <div class="about-col">
+        <div class="about-head">
+          <h2>Peta penjelajahan: cara kerjanya</h2>
+          <button class="btn btn-small" id="btn-roll">▶ Putar kredit</button>
+        </div>
+        <ol class="map" id="map"></ol>
+      </div>
+
+      <div class="about-col">
+        <h2>Lencana hasil</h2>
+        <ul class="badges" id="badges"></ul>
+      </div>
+
+      <div class="about-col camp-col">
+        <h2>Api unggun tim</h2>
+        <p class="camp-hint">Klik salah satu untuk berkenalan.</p>
+        <div class="camp">
+          <canvas id="campfire" width="480" height="200" aria-hidden="true"></canvas>
+          <div id="seats"></div>
+        </div>
+      </div>
+
+      <dialog class="member" id="member" aria-label="Kartu anggota">
+        <p class="card-name"></p>
+        <p class="card-role"></p>
+        <div class="card-art">
+          <canvas class="mascot card-mascot" width="256" height="248" aria-hidden="true"></canvas>
+        </div>
+        <p class="card-label">Nama dalam semaphore</p>
+        <div class="card-spell"></div>
+        <form method="dialog"><button class="btn">Tutup</button></form>
+      </dialog>
+
+      <dialog class="film" id="film" aria-label="Film kredit">
+        <canvas class="film-sky" width="320" height="180" aria-hidden="true"></canvas>
+        <div class="film-stage"></div>
+        <div class="film-bar">
+          <div class="film-progress"><i></i></div>
+          <button class="btn btn-small" data-film="prev" aria-label="Adegan sebelumnya">‹</button>
+          <button class="btn btn-small" data-film="play">Jeda</button>
+          <button class="btn btn-small" data-film="next" aria-label="Adegan berikutnya">›</button>
+          <button class="btn btn-small" data-film="close">Tutup</button>
+        </div>
+      </dialog>
+    </section>
+  </main>
+
+  <footer class="controls" id="controls" aria-label="Pengaturan">
+    <div class="seg" role="group" aria-label="Mode keluaran" data-for="translate">
+      <button data-out="letter" aria-pressed="true">Per huruf</button>
+      <button data-out="sentence" aria-pressed="false">Per kalimat</button>
+    </div>
+    <div class="seg" role="group" aria-label="Huruf atau angka" data-for="translate">
+      <button data-num="false" aria-pressed="true">Huruf</button>
+      <button data-num="true" aria-pressed="false">Angka</button>
+    </div>
+    <label class="switch"><input type="checkbox" id="opt-overlay" checked><span>Garis pose</span></label>
+    <label class="sound" title="Suara nyala / mati"><input type="checkbox" id="opt-sound" checked aria-label="Suara">
+      <span class="sound-icon"><svg class="on" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="8" height="18" fill="#24150c"/><rect x="3" y="1" width="12" height="16" fill="#24150c"/><rect x="1" y="3" width="16" height="12" fill="#24150c"/><rect x="0" y="5" width="18" height="8" fill="#24150c"/><rect x="5" y="1" width="8" height="16" fill="#8c5a30"/><rect x="3" y="2" width="12" height="14" fill="#8c5a30"/><rect x="2" y="3" width="14" height="12" fill="#8c5a30"/><rect x="1" y="5" width="16" height="8" fill="#8c5a30"/><rect x="5" y="2" width="8" height="14" fill="#c9955a"/><rect x="3" y="3" width="12" height="12" fill="#c9955a"/><rect x="3" y="3" width="12" height="12" fill="#c9955a"/><rect x="2" y="5" width="14" height="8" fill="#c9955a"/><rect x="6" y="2" width="6" height="1" fill="#ecc58a"/><rect x="2" y="6" width="1" height="6" fill="#ecc58a"/><rect x="6" y="15" width="6" height="1" fill="#a8753f"/><rect x="15" y="6" width="1" height="6" fill="#a8753f"/><rect x="4" y="5" width="5" height="1" fill="#bd884e"/><rect x="9" y="12" width="5" height="1" fill="#bd884e"/><rect x="4" y="7" width="2" height="4" fill="#3a2414"/><rect x="6" y="6" width="1" height="6" fill="#3a2414"/><rect x="7" y="5" width="1" height="8" fill="#3a2414"/><rect x="8" y="4" width="1" height="10" fill="#3a2414"/><rect x="4" y="7" width="2" height="4" fill="#3a2414"/><rect x="6" y="6" width="1" height="6" fill="#3a2414"/><rect x="7" y="5" width="1" height="8" fill="#3a2414"/><rect x="8" y="4" width="1" height="10" fill="#3a2414"/><rect x="10" y="7" width="1" height="4" fill="#fffdf9"/><rect x="12" y="5" width="1" height="1" fill="#fffdf9"/><rect x="13" y="6" width="1" height="6" fill="#fffdf9"/><rect x="12" y="12" width="1" height="1" fill="#fffdf9"/></svg><svg class="off" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="8" height="18" fill="#24150c"/><rect x="3" y="1" width="12" height="16" fill="#24150c"/><rect x="1" y="3" width="16" height="12" fill="#24150c"/><rect x="0" y="5" width="18" height="8" fill="#24150c"/><rect x="5" y="1" width="8" height="16" fill="#8c5a30"/><rect x="3" y="2" width="12" height="14" fill="#8c5a30"/><rect x="2" y="3" width="14" height="12" fill="#8c5a30"/><rect x="1" y="5" width="16" height="8" fill="#8c5a30"/><rect x="5" y="2" width="8" height="14" fill="#c9955a"/><rect x="3" y="3" width="12" height="12" fill="#c9955a"/><rect x="3" y="3" width="12" height="12" fill="#c9955a"/><rect x="2" y="5" width="14" height="8" fill="#c9955a"/><rect x="6" y="2" width="6" height="1" fill="#ecc58a"/><rect x="2" y="6" width="1" height="6" fill="#ecc58a"/><rect x="6" y="15" width="6" height="1" fill="#a8753f"/><rect x="15" y="6" width="1" height="6" fill="#a8753f"/><rect x="4" y="5" width="5" height="1" fill="#bd884e"/><rect x="9" y="12" width="5" height="1" fill="#bd884e"/><rect x="4" y="7" width="2" height="4" fill="#3a2414"/><rect x="6" y="6" width="1" height="6" fill="#3a2414"/><rect x="7" y="5" width="1" height="8" fill="#3a2414"/><rect x="8" y="4" width="1" height="10" fill="#3a2414"/><rect x="10" y="7" width="1" height="1" fill="#c8102e"/><rect x="14" y="7" width="1" height="1" fill="#c8102e"/><rect x="10" y="8" width="1" height="1" fill="#c8102e"/><rect x="14" y="8" width="1" height="1" fill="#c8102e"/><rect x="11" y="8" width="1" height="1" fill="#c8102e"/><rect x="13" y="8" width="1" height="1" fill="#c8102e"/><rect x="11" y="9" width="1" height="1" fill="#c8102e"/><rect x="13" y="9" width="1" height="1" fill="#c8102e"/><rect x="12" y="9" width="1" height="1" fill="#c8102e"/><rect x="12" y="9" width="1" height="1" fill="#c8102e"/><rect x="12" y="10" width="1" height="1" fill="#c8102e"/><rect x="12" y="10" width="1" height="1" fill="#c8102e"/><rect x="13" y="10" width="1" height="1" fill="#c8102e"/><rect x="11" y="10" width="1" height="1" fill="#c8102e"/><rect x="13" y="11" width="1" height="1" fill="#c8102e"/><rect x="11" y="11" width="1" height="1" fill="#c8102e"/><rect x="14" y="11" width="1" height="1" fill="#c8102e"/><rect x="10" y="11" width="1" height="1" fill="#c8102e"/><rect x="14" y="12" width="1" height="1" fill="#c8102e"/><rect x="10" y="12" width="1" height="1" fill="#c8102e"/></svg></span></label>
+    <label class="switch" title="Untuk pameran: hanya ikuti satu orang walau ada yang lewat. Sedikit lebih berat.">
+      <input type="checkbox" id="opt-lock"><span>Kunci 1 orang</span></label>
+    <label class="field">Peraga
+      <select id="opt-char"></select>
+    </label>
+    <label class="field">Kecepatan
+      <select id="opt-speed">
+        <option value="700">Cepat</option>
+        <option value="900" selected>Normal</option>
+        <option value="1100">Santai</option>
+      </select>
+    </label>
+    <label class="field">Model pose
+      <select id="opt-model">
+        <option value="full" selected>Full (akurat)</option>
+        <option value="lite">Lite (ringan)</option>
+      </select>
+    </label>
+    <p class="fps" id="fps" aria-live="off"></p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+model,macro_f1_loso,macro_f1_std,latency_ms_single,size_kb,export_browser
+rf,0.9581,0.0267,12.565,12920.4,perlu onnxruntime-web / tidak praktis
+svm,0.9565,0.0205,0.337,1086.0,perlu onnxruntime-web / tidak praktis
+logreg,0.9539,0.0144,0.357,4.1,JSON (tanpa library)
+knn,0.9448,0.0171,1.321,1618.1,perlu onnxruntime-web / tidak praktis
+mlp,0.9443,0.0181,0.43,43.3,JSON (tanpa library)

@@ -1,0 +1,39 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Data besar (simpan di Google Drive / HF Datasets, bukan di git)
+data/raw/
+data/interim/
+data/landmarks/
+data/processed/
+data/external/*
+!data/external/README.md
+
+# Artefak model besar
+models/**/*.task
+models/**/*.pkl
+models/**/*.joblib
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.tmp.mp4
+
+# Web: hasil `npm install` & `npm run setup` (dibuat ulang otomatis)
+web/node_modules/
+web/vendor/
+web/assets/*.task
+web/assets/classifier_*.json
+web/assets/decoder_*.json
+web/assets/demo/
+web/dev/
+
+# Rekaman webcam (wajah orang) — simpan di Drive, jangan di git
+data/recordings/
+
+# Model suara Piper (unduh ulang, lihat README)
+models/tts/

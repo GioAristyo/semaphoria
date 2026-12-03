@@ -1,0 +1,52 @@
+# Membangun web demo lalu menerbitkannya ke GitHub Pages setiap ada push ke main.
+# Versi online: tanpa server.py (suara memakai suara browser) dan tanpa video contoh (data/ tidak di-commit).
+name: Deploy web ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Unduh model pose
+        run: |
+          mkdir -p models/mediapipe
+          for m in lite full; do
+            curl -fsSL -o models/mediapipe/pose_landmarker_$m.task "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_$m/float16/latest/pose_landmarker_$m.task"
+          done
+      - name: Siapkan aset web
+        working-directory: web
+        run: |
+          npm ci
+          npm run setup
+          node --test tests/*.test.js
+      - name: Susun folder situs
+        run: |
+          mkdir -p _site
+          cp -r web/index.html web/css web/js web/assets web/vendor _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
