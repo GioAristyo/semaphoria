@@ -18,6 +18,7 @@ import { applyScenery, animateCamp } from "./scene.js";
 import { celebrate } from "./effects.js";
 import { startLogos } from "./logo.js";
 import { woodSelect } from "./dropdown.js";
+import { setupMobile } from "./mobile.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -39,7 +40,7 @@ const state = {
   pose: null, classifier: null, decoder: null, decoderCfg: null,
   running: false, lastVideoTime: -1, frameTimes: [], lastFrameAt: 0, inferEma: 0,
   history: [], mascotUntil: 0, learnSolvedAt: 0, funDoneAt: 0,
-  source: "demo", stream: null, frameReq: null,
+  source: "demo", stream: null, frameReq: null, facing: "user",
 };
 const speaker = new Speaker();
 const lesson = new Lesson();
@@ -151,17 +152,40 @@ function newDecoder() {
 async function startCamera() {
   try {
     state.stream ??= await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: false,
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: state.facing }, audio: false,
     });
     els.video.srcObject = state.stream;
     els.video.dataset.src = "camera";
     els.video.loop = false;
     await els.video.play();
     begin();
+    return true;
   } catch (err) {
     setStatus([{ dot: "err", text: "Kamera tidak bisa dibuka — izinkan akses kamera, atau putar video rekaman" }]);
     console.error(err);
+    return false;
   }
+}
+
+// Ganti kamera depan <-> belakang (tombolnya hanya tampil di HP)
+async function flipCamera() {
+  const previous = state.facing;
+  const use = (facing) => {
+    state.stream?.getTracks().forEach((t) => t.stop());
+    state.stream = null;
+    state.facing = facing;
+    return startCamera();
+  };
+  $("btn-flip").disabled = true;
+  if (!await use(previous === "user" ? "environment" : "user")) await use(previous);
+  $("btn-flip").disabled = false;
+}
+
+// Tombol ganti kamera & cermin hanya berlaku saat sumbernya kamera
+function syncCameraUI() {
+  const live = els.video.dataset.src === "camera";
+  $("btn-flip").hidden = !live;
+  els.camera.classList.toggle("rear", live && state.facing === "environment");
 }
 
 async function startVideo(url) {
@@ -176,6 +200,7 @@ async function startVideo(url) {
 function begin() {
   els.start.hidden = true;
   state.running = true;
+  syncCameraUI();
   personLock.reset();
   state.decoder.reset();
   scheduleFrame();
@@ -215,7 +240,7 @@ async function syncSource() {
     // Terjemah: pakai kamera kalau sudah pernah diizinkan, kalau belum tampilkan layar awal
     if (els.video.dataset.src?.includes("assets/demo/")) {
       if (state.stream) await startCamera();
-      else { els.video.pause(); els.video.removeAttribute("src"); els.video.dataset.src = ""; els.start.hidden = false; state.running = false; }
+      else { els.video.pause(); els.video.removeAttribute("src"); els.video.dataset.src = ""; els.start.hidden = false; state.running = false; syncCameraUI(); }
     }
     return;
   }
@@ -587,6 +612,8 @@ els.optLock.addEventListener("change", () => {
   loadModels(els.optModel.value);
 });
 els.btnCamera.addEventListener("click", startCamera);
+$("btn-flip").addEventListener("click", flipCamera);
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => scrollTo(0, 0)));
 els.fileVideo.addEventListener("change", () => {
   const f = els.fileVideo.files?.[0];
   if (f) startVideo(URL.createObjectURL(f));
@@ -600,6 +627,7 @@ $("btn-repeat").addEventListener("click", () => speaker.say(lesson.instruction()
 
 // ---------------------------------------------------------------- mulai
 applyScenery();
+setupMobile();
 document.querySelectorAll(".controls select").forEach(woodSelect);
 animateCamp($("start-bg"));
 startLogos(document.querySelectorAll(".js-logo"));

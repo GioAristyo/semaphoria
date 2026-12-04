@@ -7,6 +7,7 @@
   <meta name="description" content="Penerjemah sandi semaphore pramuka dari kamera, berjalan langsung di browser.">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/mobile.css">
 </head>
 <body>
   <header class="topbar">
@@ -21,6 +22,7 @@
       <button class="tab" data-page="about" aria-pressed="false">Tentang</button>
     </nav>
     <div class="status" id="status" aria-live="polite"><span class="chip"><i class="dot wait"></i>Memuat model…</span></div>
+    <button class="btn gear" id="btn-settings" aria-controls="controls" aria-expanded="false">Atur</button>
   </header>
 
   <main class="layout is-translate" id="layout">
@@ -33,6 +35,7 @@
           <button data-src="camera" aria-pressed="false">Kamera</button>
         </div>
         <p class="hint" id="hint" hidden></p>
+        <button class="btn flip" id="btn-flip" hidden>Ganti kamera</button>
         <div class="start" id="start">
           <canvas class="start-bg" id="start-bg" width="640" height="360" aria-hidden="true"></canvas>
           <div class="start-card">
@@ -191,6 +194,7 @@
   </main>
 
   <footer class="controls" id="controls" aria-label="Pengaturan">
+    <div class="sheet-head"><span>Pengaturan</span><button class="btn" id="sheet-close">Tutup</button></div>
     <div class="seg" role="group" aria-label="Mode keluaran" data-for="translate">
       <button data-out="letter" aria-pressed="true">Per huruf</button>
       <button data-out="sentence" aria-pressed="false">Per kalimat</button>
@@ -222,6 +226,8 @@
     </label>
     <p class="fps" id="fps" aria-live="off"></p>
   </footer>
+
+  <div class="sheet-shade" id="sheet-shade"></div>
 
   <script type="module" src="js/main.js"></script>
 </body>

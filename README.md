@@ -172,6 +172,12 @@ Tabel hasil lengkap ada di `reports/` (CSV) dan gambar di `reports/figures/`; an
 
 ---
 
+### Tampilan di HP
+
+Di layar sempit (`web/css/mobile.css` + `web/js/mobile.js`): navigasi di bawah, pengaturan di tombol **Atur**,
+huruf hasil menumpang di kamera, bisa ganti kamera depan/belakang, dan layar dijaga tetap menyala.
+Jika lambat, pilih *Model pose: Lite* di **Atur**.
+
 ## Deploy ke GitHub Pages
 
 `.github/workflows/pages.yml` membangun dan menerbitkan web setiap push ke `main`
