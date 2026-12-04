@@ -2,9 +2,6 @@
 
 @font-face { font-family: "Pixelify Sans"; src: url("../vendor/fonts/pixelify-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Pixelify Sans"; src: url("../vendor/fonts/pixelify-sans-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Nunito"; src: url("../vendor/fonts/nunito-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Nunito"; src: url("../vendor/fonts/nunito-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Nunito"; src: url("../vendor/fonts/nunito-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
 
 :root {
   --khaki: #c9a46c;
@@ -187,7 +184,7 @@ button, select, input { font: inherit; color: inherit; }
 }
 .caret { display: inline-block; width: .5em; height: 1em; background: var(--red); vertical-align: -.12em; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-.sentence-actions, .learn-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sentence-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 .history { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
 .history[hidden] { display: none; }
@@ -540,7 +537,7 @@ body {
 
 /* tulisan "terukir" di kayu: pixel, dengan tepi terang di kayu muda & bayangan gelap di kayu tua */
 body { font-synthesis: none; -webkit-font-smoothing: none; letter-spacing: .01em; }
-.btn, .dd-toggle, .dd-list button, .seg button, .picker button, .drawer-close, .tab, .crew-label { font-family: var(--pixel); font-weight: 700; }
+.btn, .dd-toggle, .dd-list button, .seg button, .picker button, .drawer-close, .tab { font-family: var(--pixel); font-weight: 700; }
 .btn:not(.btn-primary), .dd-toggle, .dd-list button:not([aria-selected="true"]), .picker button:not([aria-current="true"]), .controls .seg button[aria-pressed="false"], .source-switch button[aria-pressed="false"] {
   color: #2b1608; text-shadow: 0 1px 0 rgba(255, 230, 190, .75);
 }

@@ -527,7 +527,7 @@ function renderCredits() {
   const d = state.decoderCfg?.metrics ?? {};
   const dec = (x, n) => x.toFixed(n).replace(".", ",");
   const badges = [
-    { value: m.cv_macro_f1_loso ? dec(m.cv_macro_f1_loso, 3) : "0,953", label: "macro-F1", detail: "Ketepatan ke orang yang tidak ikut data latih (leave-one-subject-out)" },
+    { value: m.nested_loso_macro_f1 ? dec(m.nested_loso_macro_f1, 3) : "0,954", label: "macro-F1", detail: "Ketepatan ke orang yang tidak ikut data latih (leave-one-subject-out)" },
     { value: d.sentence_cer != null ? `${dec(d.sentence_cer * 100, 1)}%` : "–", label: "salah huruf", detail: "Character error rate saat menyusun kalimat dari video" },
     { value: "112", label: "video latih", detail: "4 orang, masing-masing 28 isyarat" },
     { value: "28", label: "isyarat", detail: "A–Z, spasi, dan tanda angka" },

@@ -53,6 +53,7 @@
   "best_params": {
     "C": 0.1
   },
+  "nested_loso_macro_f1": 0.9234,
   "cv_macro_f1_loso": 0.9305,
   "n_train": 8902,
   "n_train_original": 8902,

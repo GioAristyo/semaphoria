@@ -244,11 +244,19 @@ def exp_final(pose_model: str, fs: str, aug: str, model_name: str) -> None:
         "feature_names": FEATURE_SETS[fs][1], "feature_version": FEATURE_VERSION,
         "classes": [str(c) for c in model.classes_],
         "best_params": {k.replace("clf__", ""): v for k, v in gs.best_params_.items()},
+        # skor pemilihan hyperparameter (sedikit optimistis bila dipakai sebagai hasil akhir)
         "cv_macro_f1_loso": round(float(gs.best_score_), 4),
         "n_train": int(len(y)), "n_train_original": int((~is_aug).sum()),
         "latency_ms_python_single": round(lat, 3),
         "trained_at": time.strftime("%Y-%m-%d %H:%M"),
     }
+    # angka yang dilaporkan: nested LOSO dari `--exp compare` (bila sudah dijalankan)
+    folds_csv = OUT_DIR / f"compare_folds_{pose_model}_{fs}_{aug}.csv"
+    if folds_csv.exists():
+        folds = pd.read_csv(folds_csv)
+        f1 = folds.loc[folds.model == model_name, "macro_f1"]
+        if len(f1):
+            meta["nested_loso_macro_f1"] = round(float(f1.mean()), 4)
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     stem = f"classifier_{pose_model}_{model_name}_{fs}_{aug}"
     joblib.dump({"pipeline": model, "meta": meta}, MODELS_DIR / f"{stem}.joblib")

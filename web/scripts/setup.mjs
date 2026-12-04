@@ -1,6 +1,6 @@
 // Menyalin semua yang dibutuhkan web demo agar bisa jalan OFFLINE (penting untuk pameran):
 //   - MediaPipe Tasks Vision (JS + WASM)        node_modules -> vendor/mediapipe/
-//   - font Pixelify Sans & Nunito (woff2)        node_modules -> vendor/fonts/
+//   - font Pixelify Sans (woff2)        node_modules -> vendor/fonts/
 //   - model pose MediaPipe (.task)               ../models/mediapipe -> assets/
 //   - classifier & konfigurasi decoder (.json)   ../models -> assets/
 //   - video contoh untuk demo tanpa kamera        web/demo -> assets/demo/{peraga}/{huruf}.mp4
@@ -18,9 +18,6 @@ const copies = [
   [join(NM, "@mediapipe/tasks-vision/wasm"), "vendor/mediapipe/wasm"],
   [join(NM, "@fontsource/pixelify-sans/files/pixelify-sans-latin-500-normal.woff2"), "vendor/fonts/pixelify-sans-500.woff2"],
   [join(NM, "@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2"), "vendor/fonts/pixelify-sans-700.woff2"],
-  [join(NM, "@fontsource/nunito/files/nunito-latin-400-normal.woff2"), "vendor/fonts/nunito-400.woff2"],
-  [join(NM, "@fontsource/nunito/files/nunito-latin-700-normal.woff2"), "vendor/fonts/nunito-700.woff2"],
-  [join(NM, "@fontsource/nunito/files/nunito-latin-800-normal.woff2"), "vendor/fonts/nunito-800.woff2"],
   [join(ROOT, "models/mediapipe/pose_landmarker_full.task"), "assets/pose_landmarker_full.task"],
   [join(ROOT, "models/mediapipe/pose_landmarker_lite.task"), "assets/pose_landmarker_lite.task"],
   [join(ROOT, "models/classifier_full_logreg_geo_none.json"), "assets/classifier_full_logreg_geo_none.json"],

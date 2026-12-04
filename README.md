@@ -105,7 +105,8 @@ Sudut disimpan sebagai (sin, cos) agar 2° dan 358° tetap berdekatan.
 Maks 60 frame hold + 20 frame `NONE` per video → 8.902 sampel.
 
 **Evaluasi.** *Nested leave-one-subject-out*: tiap orang bergiliran jadi data uji; hyperparameter dituning hanya
-dari 3 orang lainnya (`GridSearchCV`). Metrik utama macro-F1 29 kelas. Split acak per frame tidak dipakai karena
+dari 3 orang lainnya (`GridSearchCV`). Metrik utama macro-F1 29 kelas; angka yang dilaporkan (0,954) adalah rata-rata 4 fold luar
+(`reports/modeling/compare_folds_full_geo_none.csv`). Split acak per frame tidak dipakai karena
 frame satu video hampir identik.
 
 **Keputusan model.**
@@ -129,8 +130,7 @@ teks dipecah per kalimat/klausa, diucapkan 18% lebih lambat dari default, dengan
 prioritas rendah (`nice 5`): kecepatan bicara sama, tetapi CPU yang dipakai turun dari ±8 inti menjadi ±2 inti
 sehingga tidak merebut CPU dari deteksi pose (sebelumnya terasa lag setiap kali ada suara). Di browser, peraga hanya
 digambar ulang saat terlihat dan berubah, teks di layar hanya ditulis ulang bila isinya berubah, dan suara nama huruf
-dimuat bertahap. Video contoh dikonversi ke 360p saat `npm run setup` (4× lebih ringan didekode, 30 MB untuk 112 video;
-pengenalan tetap 28/28 video benar seperti versi 720p), dan pemrosesan frame dijamin hanya satu loop meski video
+dimuat bertahap. Video contoh berukuran 360p (ringan didekode, 17 MB untuk 112 video), dan pemrosesan frame dijamin hanya satu loop meski video
 contoh berganti tiap huruf (sebelumnya loop menumpuk dan aplikasi makin berat selama/setelah demo). Peraga pixel berseragam pramuka digambar
 prosedural di `web/js/characters.js` (bendera tidak pernah terpotong di 28 isyarat) dari ciri tiap anggota: kacamata (Naufal R), rambut ikal + kumis-jenggot dan
 badan lebih lebar (Naufal G), kulit coklat + rambut jabrik (Kevin), poni penuh (Giofani). Wajah asli tim tidak dipakai di web (privasi): halaman Tentang dan film

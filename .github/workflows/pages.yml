@@ -1,5 +1,5 @@
 # Membangun web demo lalu menerbitkannya ke GitHub Pages setiap ada push ke main.
-# Versi online: tanpa server.py (suara memakai suara browser) dan tanpa video contoh (data/ tidak di-commit).
+# Versi online: tanpa server.py (suara memakai suara browser) ; video contoh dari web/demo.
 name: Deploy web ke GitHub Pages
 
 on:
